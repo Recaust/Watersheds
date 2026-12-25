@@ -4,53 +4,54 @@
     <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
     <UseWindowsForms>True</UseWindowsForms>
     <TargetFramework>net10.0-windows7.0</TargetFramework>
-  </PropertyGroup>
-  <PropertyGroup>
+    <EnableWindowsTargeting>True</EnableWindowsTargeting>
     <LangVersion>14.0</LangVersion>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <CheckForOverflowUnderflow>False</CheckForOverflowUnderflow>
   </PropertyGroup>
-  <PropertyGroup />
-  <ItemGroup />
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.0" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="VintagestoryAPI">
-      <HintPath>refs/VintagestoryAPI.dll</HintPath>
-    </Reference>
-    <Reference Include="0Harmony">
-      <HintPath>refs/0Harmony.dll</HintPath>
-    </Reference>
-    <Reference Include="VSEssentials">
-      <HintPath>refs/VSEssentials.dll</HintPath>
-    </Reference>
-    <Reference Include="protobuf-net">
-      <HintPath>refs/protobuf-net.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Extensions.Caching.Memory">
-      <HintPath>Microsoft.Extensions.Caching.Memory.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Extensions.Caching.Abstractions">
-      <HintPath>Microsoft.Extensions.Caching.Abstractions.dll</HintPath>
-    </Reference>
-    <Reference Include="VSSurvivalMod">
-      <HintPath>refs/VSSurvivalMod.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Drawing.Common">
-      <HintPath>refs/System.Drawing.Common.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Extensions.Options">
-      <HintPath>Microsoft.Extensions.Options.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.Data.Sqlite">
-      <HintPath>refs/Microsoft.Data.Sqlite.dll</HintPath>
+      <HintPath>../refs/VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="VintagestoryLib">
-      <HintPath>refs/VintagestoryLib.dll</HintPath>
+      <HintPath>../refs/VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VSEssentials">
+      <HintPath>../refs/VSEssentials.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VSSurvivalMod">
+      <HintPath>../refs/VSSurvivalMod.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>../refs/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath>../refs/protobuf-net.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Data.Sqlite">
+      <HintPath>../refs/Microsoft.Data.Sqlite.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="OpenTK.Mathematics">
-      <HintPath>refs/OpenTK.Mathematics.dll</HintPath>
+      <HintPath>../refs/OpenTK.Mathematics.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="Newtonsoft.Json">
-      <HintPath>refs/Newtonsoft.Json.dll</HintPath>
+      <HintPath>../refs/Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Drawing.Common">
+      <HintPath>../refs/System.Drawing.Common.dll</HintPath>
+      <Private>false</Private>
     </Reference>
   </ItemGroup>
 </Project>
