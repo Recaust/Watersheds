@@ -1,0 +1,67 @@
+name: Build Watersheds
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Download Vintage Story v1.23.0-pre.5 server
+        run: |
+          mkdir -p vs refs
+          URL="https://cdn.vintagestory.at/gamefiles/unstable/vs_server_linux-x64_1.23.0-pre.5.tar.gz"
+          curl -fL "$URL" -o vs.tar.gz || {
+            URL=$(curl -sL "https://info.vintagestory.at/v1dot23" | grep -oE 'https://[^"]+vs_server_linux-x64_1\.23\.0-pre\.5\.tar\.gz' | head -n 1)
+            curl -fL "$URL" -o vs.tar.gz
+          }
+          tar -xzf vs.tar.gz -C vs
+          cp vs/*.dll vs/Mods/*.dll vs/Lib/*.dll refs/ 2>/dev/null || true
+
+      - name: Build decompiled project
+        run: |
+          CSPROJ=$(find ./decompiled -maxdepth 2 -name "*.csproj" | head -n 1)
+          echo "Building: $CSPROJ"
+          dotnet build "$CSPROJ" -c Release -o ./build_out -p:ReferencePath="$PWD/refs" -p:AllowUnsafeBlocks=true
+
+      - name: Package updated mod zip
+        run: |
+          mkdir -p package
+          MODINFO=$(find . -maxdepth 3 -not -path "./decompiled/*" -not -path "./vs/*" -not -path "./refs/*" -not -path "./build_out/*" -name "modinfo.json" | head -n 1)
+          MOD_DIR=$(dirname "$MODINFO")
+
+          if [ "$MOD_DIR" = "." ]; then
+            rsync -a \
+              --exclude='.git' \
+              --exclude='.github' \
+              --exclude='decompiled' \
+              --exclude='vs' \
+              --exclude='refs' \
+              --exclude='build_out' \
+              --exclude='package' \
+              --exclude='WaterWheel.cs' \
+              --exclude='*.tar.gz' \
+              --exclude='*.zip' \
+              ./ ./package/
+          else
+            cp -r "$MOD_DIR"/. ./package/
+          fi
+
+          ORIG_DLL=$(find ./package -maxdepth 2 -iname "*watershed*.dll" | head -n 1)
+          BUILT_DLL=$(find ./build_out -maxdepth 1 -iname "*watershed*.dll" | head -n 1)
+          cp -f "$BUILT_DLL" "$ORIG_DLL"
+
+          (cd package && zip -r ../watersheds_7.0.6-1.23.0-pre.5.zip .)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watersheds_7.0.6-1.23.0-pre.5
+          path: watersheds_7.0.6-1.23.0-pre.5.zip
