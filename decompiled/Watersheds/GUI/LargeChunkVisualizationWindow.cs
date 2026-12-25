@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using Watersheds.WorldGen;
 using Watersheds.WorldGen.WatershedChunks;
 using Watersheds.WorldGen.WatershedGenerationPipeline.WorkQueue;
+using Timer = System.Windows.Forms.Timer;
 
 namespace Watersheds.GUI;
 
