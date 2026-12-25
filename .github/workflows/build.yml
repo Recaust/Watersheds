@@ -30,7 +30,7 @@ jobs:
         run: |
           CSPROJ=$(find ./decompiled -maxdepth 2 -name "*.csproj" | head -n 1)
           echo "Building: $CSPROJ"
-          dotnet build "$CSPROJ" -c Release -o ./build_out -p:ReferencePath="$PWD/refs" -p:AllowUnsafeBlocks=true
+          dotnet build "$CSPROJ" -c Release -o ./build_out -p:ReferencePath="$PWD/refs" -p:AllowUnsafeBlocks=true -p:EnableWindowsTargeting=true
 
       - name: Package updated mod zip
         run: |
