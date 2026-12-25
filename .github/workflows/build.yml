@@ -17,7 +17,7 @@ jobs:
 
       - name: Download Vintage Story v1.23.0-pre.5 server
         run: |
-          mkdir -p vs refs
+          mkdir -p vs refs mod_refs
           URL="https://cdn.vintagestory.at/gamefiles/unstable/vs_server_linux-x64_1.23.0-pre.5.tar.gz"
           curl -fL "$URL" -o vs.tar.gz || {
             URL=$(curl -sL "https://info.vintagestory.at/v1dot23" | grep -oE 'https://[^"]+vs_server_linux-x64_1\.23\.0-pre\.5\.tar\.gz' | head -n 1)
@@ -25,6 +25,11 @@ jobs:
           }
           tar -xzf vs.tar.gz -C vs
           cp vs/*.dll vs/Mods/*.dll vs/Lib/*.dll refs/ 2>/dev/null || true
+
+          MODINFO=$(find . -maxdepth 3 -not -path "./decompiled/*" -not -path "./vs/*" -not -path "./refs/*" -not -path "./mod_refs/*" -not -path "./build_out/*" -name "modinfo.json" | head -n 1)
+          MOD_DIR=$(dirname "$MODINFO")
+          find "$MOD_DIR" -maxdepth 2 -not -path "./decompiled/*" -not -path "./vs/*" -not -path "./refs/*" -not -path "./mod_refs/*" -not -path "./build_out/*" -not -path "./package/*" -name "*.dll" ! -iname "*watershed*.dll" -exec cp -f {} mod_refs/ \;
+          cp -f mod_refs/*.dll refs/ 2>/dev/null || true
 
       - name: Build decompiled project
         run: |
@@ -38,6 +43,7 @@ jobs:
           tree = ET.parse(csproj)
           root = tree.getroot()
           ref_dlls = {os.path.splitext(os.path.basename(p))[0]: os.path.abspath(p) for p in glob.glob("./refs/*.dll")}
+          mod_dlls = {os.path.splitext(os.path.basename(p))[0]: os.path.abspath(p) for p in glob.glob("./mod_refs/*.dll")}
 
           existing = set()
           for ref in root.findall(".//Reference"):
@@ -52,7 +58,7 @@ jobs:
           ig = ET.SubElement(root, "ItemGroup")
           skip = ("System.", "Microsoft.", "mscorlib", "netstandard", "WindowsBase", "VSCreativeMod")
           for name, path in sorted(ref_dlls.items()):
-              if name not in existing and not name.startswith(skip):
+              if name not in existing and (name in mod_dlls or not name.startswith(skip)):
                   ref = ET.SubElement(ig, "Reference", Include=name)
                   ET.SubElement(ref, "HintPath").text = path
                   ET.SubElement(ref, "Private").text = "false"
@@ -65,7 +71,7 @@ jobs:
       - name: Package updated mod zip
         run: |
           mkdir -p package
-          MODINFO=$(find . -maxdepth 3 -not -path "./decompiled/*" -not -path "./vs/*" -not -path "./refs/*" -not -path "./build_out/*" -name "modinfo.json" | head -n 1)
+          MODINFO=$(find . -maxdepth 3 -not -path "./decompiled/*" -not -path "./vs/*" -not -path "./refs/*" -not -path "./mod_refs/*" -not -path "./build_out/*" -name "modinfo.json" | head -n 1)
           MOD_DIR=$(dirname "$MODINFO")
 
           if [ "$MOD_DIR" = "." ]; then
@@ -75,6 +81,7 @@ jobs:
               --exclude='decompiled' \
               --exclude='vs' \
               --exclude='refs' \
+              --exclude='mod_refs' \
               --exclude='build_out' \
               --exclude='package' \
               --exclude='WaterWheel.cs' \
