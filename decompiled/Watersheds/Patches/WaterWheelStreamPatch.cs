@@ -16,29 +16,37 @@ public static class WaterWheelStreamPatch
 
 	private const float FlowRatePerTorque = 750f;
 
-	public static void Postfix(BEBehaviorMPWaterWheel __instance, BlockFacing ___facing, int ___diameter, bool ___blocked, BEBehaviorRightClickConstructable ___bebconstructable, ref float ___flowRate, ref float ___dir, ref int ___suitablePowerSourceBlockCount)
+	public static void Postfix(
+		BEBehaviorMPWaterWheel __instance,
+		BlockFacing ___facing,
+		int ___diameter,
+		bool ___blocked,
+		BEBehaviorRightClickConstructable ___bebconstructable,
+		ref float ___flowRate,
+		ref float ___waterDirection,
+		ref int ___suitablePowerSourceBlockCount)
 	{
-		if (WatershedsConfigAccess.InstanceOrNull == null || !WatershedsConfigAccess.STREAMS_MOVE_WATER_WHEELS || ((___flowRate > 0f) | ___blocked) || (___bebconstructable != null && !___bebconstructable.IsComplete))
+		if (WatershedsConfigAccess.InstanceOrNull == null
+			|| !WatershedsConfigAccess.STREAMS_MOVE_WATER_WHEELS
+			|| ___flowRate > 0f
+			|| ___blocked
+			|| (___bebconstructable != null && !___bebconstructable.IsComplete))
 		{
 			return;
 		}
+
 		int num = SumRimStreamTorque(__instance, ___facing, ___diameter, out var torque);
 		if (num == 0)
 		{
 			return;
 		}
-		float num2 = Math.Abs(torque * 750f);
-		if (!(num2 <= 0f))
+
+		float num2 = Math.Abs(torque * FlowRatePerTorque);
+		if (num2 > 0f)
 		{
 			___flowRate = num2;
 			___suitablePowerSourceBlockCount = num;
-			float num3 = (float)Math.Sign(torque) * -1f;
-			if (num3 != ___dir)
-			{
-				___dir = num3;
-				BlockFacing facing = ((num3 < 0f) ? ___facing.Opposite : ___facing);
-				__instance.SetPropagationDirection(new MechPowerPath(facing, 1f, __instance.Position));
-			}
+			___waterDirection = -Math.Sign(torque);
 		}
 	}
 
@@ -86,6 +94,6 @@ public static class WaterWheelStreamPatch
 		{
 			return fastVec3f;
 		}
-		return fastVec3f * (0.004f / num);
+		return fastVec3f * (RapidsPushMagnitude / num);
 	}
 }
