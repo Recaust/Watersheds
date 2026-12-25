@@ -1,0 +1,17 @@
+{
+        "type": "code",
+        "name": "Algernons Watersheds",
+        "modid": "watersheds",
+        "version": "7.0.6",
+
+        "description": "Revamps the world generation with features derived from a Watershed model.",
+        "authors": [ "Algernon" ],
+
+        "dependencies": {
+        "game": "1.22.0"
+        },
+
+        "side" : "Universal",
+        "requiredOnClient": true,
+        "requiredOnServer": true
+        }
