@@ -30,7 +30,37 @@ jobs:
         run: |
           CSPROJ=$(find ./decompiled -maxdepth 2 -name "*.csproj" | head -n 1)
           echo "Building: $CSPROJ"
-          dotnet build "$CSPROJ" -c Release -o ./build_out -p:ReferencePath="$PWD/refs" -p:AllowUnsafeBlocks=true -p:EnableWindowsTargeting=true
+
+          python3 - "$CSPROJ" << 'EOF'
+          import glob, os, sys, xml.etree.ElementTree as ET
+
+          csproj = sys.argv[1]
+          tree = ET.parse(csproj)
+          root = tree.getroot()
+          ref_dlls = {os.path.splitext(os.path.basename(p))[0]: os.path.abspath(p) for p in glob.glob("./refs/*.dll")}
+
+          existing = set()
+          for ref in root.findall(".//Reference"):
+              name = ref.attrib.get("Include", "").split(",")[0].strip()
+              existing.add(name)
+              if name in ref_dlls:
+                  hp = ref.find("HintPath")
+                  if hp is None:
+                      hp = ET.SubElement(ref, "HintPath")
+                  hp.text = ref_dlls[name]
+
+          ig = ET.SubElement(root, "ItemGroup")
+          skip = ("System.", "Microsoft.", "mscorlib", "netstandard", "WindowsBase", "VSCreativeMod")
+          for name, path in sorted(ref_dlls.items()):
+              if name not in existing and not name.startswith(skip):
+                  ref = ET.SubElement(ig, "Reference", Include=name)
+                  ET.SubElement(ref, "HintPath").text = path
+                  ET.SubElement(ref, "Private").text = "false"
+
+          tree.write(csproj, encoding="utf-8")
+          EOF
+
+          dotnet build "$CSPROJ" -c Release -o ./build_out -p:AllowUnsafeBlocks=true -p:EnableWindowsTargeting=true
 
       - name: Package updated mod zip
         run: |
