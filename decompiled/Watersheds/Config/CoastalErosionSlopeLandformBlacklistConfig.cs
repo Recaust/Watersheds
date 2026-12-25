@@ -100,6 +100,5 @@ public class CoastalErosionSlopeLandformBlacklistConfig
 		span[77] = "broadpondpatches";
 		span[78] = "shallowsea";
 		BlacklistedLandforms = list;
-		base._002Ector();
 	}
 }
