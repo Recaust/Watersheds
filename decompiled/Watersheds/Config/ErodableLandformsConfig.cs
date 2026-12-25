@@ -186,6 +186,5 @@ public class ErodableLandformsConfig
 		span[163] = "pvroundclifflandshilly";
 		span[164] = "pvflathillvalley";
 		ErodableLandforms = list;
-		base._002Ector();
 	}
 }
