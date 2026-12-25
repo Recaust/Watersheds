@@ -1,0 +1,46 @@
+name: Decompile Watersheds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Download Vintage Story v1.23.0-pre.5 server
+        run: |
+          mkdir -p vs refs
+          URL="https://cdn.vintagestory.at/gamefiles/unstable/vs_server_linux-x64_1.23.0-pre.5.tar.gz"
+          curl -fL "$URL" -o vs.tar.gz || {
+            URL=$(curl -sL "https://info.vintagestory.at/v1dot23" | grep -oE 'https://[^"]+vs_server_linux-x64_1\.23\.0-pre\.5\.tar\.gz' | head -n 1)
+            curl -fL "$URL" -o vs.tar.gz
+          }
+          tar -xzf vs.tar.gz -C vs
+          cp vs/*.dll vs/Mods/*.dll vs/Lib/*.dll refs/ 2>/dev/null || true
+
+      - name: Install ilspycmd and decompile
+        run: |
+          dotnet tool install --global ilspycmd
+          export PATH="$HOME/.dotnet/tools:$PATH"
+
+          MOD_DLL=$(find . -maxdepth 3 -not -path "./vs/*" -not -path "./refs/*" -iname "*watershed*.dll" | head -n 1)
+          echo "Found mod DLL: $MOD_DLL"
+
+          ilspycmd -p --nested-directories -o ./decompiled -r ./refs "$MOD_DLL"
+          ilspycmd -t Vintagestory.GameContent.Mechanics.BEBehaviorMPWaterWheel -r ./refs ./vs/Mods/VSSurvivalMod.dll > ./WaterWheel.cs
+
+      - name: Commit decompiled files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add decompiled WaterWheel.cs
+          git diff --cached --quiet || (git commit -m "Add decompiled source and WaterWheel.cs" && git push)
