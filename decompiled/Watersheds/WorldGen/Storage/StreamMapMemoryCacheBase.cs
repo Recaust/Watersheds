@@ -264,7 +264,7 @@ public abstract class StreamMapMemoryCacheBase<TStreamMap> : MemoryCache, IRetir
 					GlobalMemoryCacheProfiler.RecordStreamMapCapacityDrop(Scale);
 					OnCapacityEviction();
 				}
-				if (reason != EvictionReason.Replaced && key is (int, int) key2)
+				if (reason != EvictionReason.Replaced && key is ValueTuple<int, int> key2)
 				{
 					residentKeys.TryRemove(key2, out var _);
 					if (pinnedMaps.TryGetValue(key2, out var value3))
